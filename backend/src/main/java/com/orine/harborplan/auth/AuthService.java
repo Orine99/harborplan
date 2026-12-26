@@ -7,16 +7,18 @@ import com.orine.harborplan.user.User;
 import com.orine.harborplan.user.UserRepository;
 import com.orine.harborplan.user.UserResponse;
 
-import jakarta.transaction.Transactional;
+import org.springframework.transaction.annotation.Transactional;
 
 @Service
 public class AuthService {
          private final  UserRepository userRepository;
          private final PasswordEncoder passwordEncoder;
+         private final JwtService jwtService;
 
-         public  AuthService(UserRepository userRepository , PasswordEncoder passwordEncoder){
+         public  AuthService(UserRepository userRepository , PasswordEncoder passwordEncoder, JwtService jwtService){
                 this.userRepository = userRepository;
                 this.passwordEncoder = passwordEncoder;
+                this.jwtService = jwtService;
          }
 
 
@@ -34,6 +36,25 @@ public class AuthService {
 
            return UserResponse.from(userRepository.save(user));
          }
+
+
+          @Transactional(readOnly = true)
+          public AuthResponse login(LoginRequest request){
+            String email = request.email().trim().toLowerCase();
+
+            User user = userRepository.findByEmail(email);
+            if (user == null) {
+                throw new InvalidCredentialsException();
+            }
+
+            if(!passwordEncoder.matches(request.password(),user.getPasswordHash())){
+                throw new InvalidCredentialsException();
+            }
+
+            String token = jwtService.generateToken(user);
+             return new AuthResponse(token, "Bearer", jwtService.getExpirationSeconds(), UserResponse.from(user));
+
+          }
 
          
 }
