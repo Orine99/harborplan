@@ -1,6 +1,12 @@
 import {apiFetch} from "../api/client";
 
 
+export interface RegisterInput{
+    displayName: string;
+    email: string;
+    password: string;
+}
+
 export interface User{
     id: number;
     email: string;
@@ -24,10 +30,16 @@ export function loginRequest(email: string, password: string): Promise<AuthRespo
         method: "POST",
         body: JSON.stringify({email, password}),
     });
-
-
 }
 
 export function fetchCurrentUser(): Promise<User> {
   return apiFetch<User>("/users/me");
+}
+
+
+export function registerRequest(input: RegisterInput): Promise<User>{
+    return apiFetch<User>("/auth/register", {
+        method: "POST",
+        body: JSON.stringify(input),
+    });
 }

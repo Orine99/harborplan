@@ -1,6 +1,6 @@
 import { useState } from "react";
 import type { SubmitEvent } from "react";
-import { Navigate, useLocation } from "react-router";
+import {Link , Navigate, useLocation } from "react-router";
 import { ApiError } from "../api/client";
 import { useAuth } from "../auth/AuthContext";
 import "./AuthPage.css";
@@ -69,6 +69,13 @@ export default function LoginPage(){
                     <button className="button" type="submit" disabled={isSubmitting}>
                     {isSubmitting ? "Logging in…" : "Log in"}
                     </button>
+
+                    <p className="auth-switch">
+                    New to HarborPlan?{" "}
+                    <Link to="/register" state={location.state}>
+                        Create an account
+                    </Link>
+                    </p>
 
                 </form>
             </main>

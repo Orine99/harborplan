@@ -41,3 +41,23 @@
   background: var(--danger-tint);
   color: var(--navy);
 }
+
+
+.auth-field-error {
+  color: var(--danger);
+  font-size: 13px;
+  font-weight: 400;
+}
+
+.auth-field input[aria-invalid="true"] {
+  border-color: var(--danger);
+}
+
+.auth-switch {
+  text-align: center;
+}
+
+.auth-switch a {
+  color: var(--navy);
+  font-weight: 600;
+}

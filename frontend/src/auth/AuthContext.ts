@@ -1,11 +1,12 @@
 import {createContext, useContext} from "react";
-import type  {User} from "./authApi";
+import type  {RegisterInput ,User} from "./authApi";
 
 
 interface AuthContextType{
     user: User | null;
     isLoading: boolean;
     login: (email: string, password: string) => Promise<void>;
+    register: (input: RegisterInput) => Promise<void>
     logout: () => void;
 }
 

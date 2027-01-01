@@ -2,8 +2,8 @@ import {useEffect, useState} from 'react';
 import type {ReactNode} from 'react';
 import {ApiError, clearToken, getToken, saveToken} from "../api/client";
 import {AuthContext} from "./AuthContext";
-import {fetchCurrentUser, loginRequest} from "./authApi";
-import type {User} from "./authApi";
+import {fetchCurrentUser, loginRequest, registerRequest} from "./authApi";
+import type { RegisterInput, User} from "./authApi";
 
 
 
@@ -42,12 +42,18 @@ export default function AuthProvider({children}: {children: ReactNode}){
         setUser(response.user);
     }
 
+    async function register(input: RegisterInput){
+        clearToken();
+        await registerRequest(input);
+        await login(input.email, input.password);
+    }
+
     function logout(){
         clearToken();
         setUser(null);
     }
 
     return(
-         <AuthContext value={{ user, isLoading, login, logout }}>{children}</AuthContext>
+         <AuthContext value={{ user, isLoading, login, register, logout }}>{children}</AuthContext>
     );
 }

@@ -2,7 +2,8 @@ const API_BASE = "/api/v1";
 const TOKEN_KEY = "harborplan.token";
 
 
-
+export type FieldErrors = Record<string, string>;
+ 
 export function getToken(): string | null{
  return localStorage.getItem(TOKEN_KEY);
 }
@@ -21,12 +22,15 @@ export function clearToken(): void{
 
 export class ApiError extends Error{
     status: number;
-    constructor (status: number , message: string){
-        super(message);
-        this.name = "ApiError";
-        this.status = status;
+    fieldErrors: FieldErrors;
 
-    }
+    constructor(status: number, message: string, fieldErrors: FieldErrors = {}) {
+    super(message);
+    this.name = "ApiError";
+    this.status = status;
+    this.fieldErrors = fieldErrors;
+  }
+
 }
 
 export async function apiFetch<T> (path: string, options: RequestInit ={}): Promise<T>{
@@ -43,7 +47,8 @@ export async function apiFetch<T> (path: string, options: RequestInit ={}): Prom
          const problem = await response.json().catch(()=> null);
          throw new ApiError(
             response.status,
-            problem?.detail ?? "Something went wrong. Please try again."
+            problem?.detail ?? "Something went wrong. Please try again.",
+            problem?.errors
          );
 
     }
